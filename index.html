@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>She Is Enough — Card Game · The Bloom Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint:       #2E7D5E;
+    --mint-mid:   #5BB99A;
+    --mint-light: #C8F0E0;
+    --mint-pale:  #E8F8F1;
+    --gold:       #C9A84C;
+    --gold-light: #F0D98A;
+    --rose:       #E8A0B4;
+    --lavender:   #D4C8F0;
+    --cream:      #FAFAF5;
+    --charcoal:   #1A1A2E;
+    --text-mid:   #4A6258;
+    --text-light: #7A9E8E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND DECORATIONS ── */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--mint-light); top: -120px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: var(--gold-light); bottom: -100px; left: -80px; }
+  .orb3 { width: 300px; height: 300px; background: var(--rose); top: 40%; right: -60px; opacity: 0.2; }
+
+  /* ── HERO HEADER ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 4rem 1.5rem 2.5rem;
+  }
+
+  .bloom-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mint);
+    background: var(--mint-pale);
+    border: 1px solid var(--mint-light);
+    border-radius: 50px;
+    padding: 5px 16px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 10vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--mint);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    max-width: 460px;
+    margin: 1rem auto 0;
+    font-weight: 300;
+  }
+
+  .hero-divider {
+    width: 60px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin: 1.5rem auto 0;
+  }
+
+  /* ── DECK SELECTOR ── */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 1.25rem 2rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 520px) {
+    .deck-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .deck-pill {
+    background: white;
+    border: 1.5px solid #e8e8e0;
+    border-radius: 16px;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .deck-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: 14px;
+  }
+
+  .deck-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .deck-pill.active { border-width: 2px; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+
+  .deck-pill[data-deck="mirror"].active { border-color: var(--mint-mid); background: var(--mint-pale); }
+  .deck-pill[data-deck="courage"].active { border-color: var(--gold); background: #fdf7e8; }
+  .deck-pill[data-deck="soft"].active { border-color: var(--rose); background: #fdf0f4; }
+  .deck-pill[data-deck="real"].active { border-color: var(--lavender); background: #f4f0fd; }
+
+  .deck-emoji { font-size: 24px; margin-bottom: 6px; display: block; }
+  .deck-pill-name { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 500; color: var(--charcoal); display: block; line-height: 1.3; }
+  .deck-pill-count { font-size: 11px; color: var(--text-light); margin-top: 2px; display: block; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-light); margin-bottom: 6px; }
+  .progress-bar { height: 3px; background: #e8e8e0; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--mint-mid), var(--gold)); border-radius: 2px; transition: width 0.5s ease; width: 0%; }
+
+  /* ── CARD ── */
+  .card-stage {
+    perspective: 1200px;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    min-height: 280px;
+    border: 1px solid #ece8e0;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.06);
+  }
+
+  .card.flipping {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+
+  .card-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .card[data-deck="mirror"] .card-accent { background: linear-gradient(90deg, var(--mint-mid), var(--mint-light)); }
+  .card[data-deck="courage"] .card-accent { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .card[data-deck="soft"] .card-accent { background: linear-gradient(90deg, var(--rose), #f4c0d1); }
+  .card[data-deck="real"] .card-accent { background: linear-gradient(90deg, var(--lavender), #e8e0f8); }
+
+  .card-deco {
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    opacity: 0.06;
+  }
+  .card[data-deck="mirror"] .card-deco { background: var(--mint); }
+  .card[data-deck="courage"] .card-deco { background: var(--gold); }
+  .card[data-deck="soft"] .card-deco { background: var(--rose); }
+  .card[data-deck="real"] .card-deco { background: var(--lavender); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .card-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 50px;
+  }
+  .card[data-deck="mirror"] .card-tag { color: var(--mint); background: var(--mint-pale); }
+  .card[data-deck="courage"] .card-tag { color: #8a6a0a; background: #fdf7e8; }
+  .card[data-deck="soft"] .card-tag { color: #8a3a55; background: #fdf0f4; }
+  .card[data-deck="real"] .card-tag { color: #5a3a8a; background: #f4f0fd; }
+
+  .card-num { font-size: 12px; color: var(--text-light); }
+
+  .card-prompt {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.35rem, 4vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--charcoal);
+    margin-bottom: 1.5rem;
+  }
+
+  .card-note {
+    font-size: 13px;
+    color: var(--text-light);
+    font-style: italic;
+    font-weight: 300;
+    padding-top: 1rem;
+    border-top: 1px solid #f0ece4;
+  }
+
+  .card-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 280px;
+    padding: 2rem;
+  }
+
+  .card-empty-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+  }
+
+  .card-empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+
+  .card-empty-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 0.5rem;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+    border: 1.5px solid #e0dcd4;
+    background: white;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .btn:hover { background: #f5f3ee; transform: translateY(-1px); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--mint);
+    color: white;
+    border-color: var(--mint);
+    box-shadow: 0 4px 16px rgba(46,125,94,0.25);
+  }
+  .btn-primary:hover { background: #245C46; border-color: #245C46; box-shadow: 0 6px 20px rgba(46,125,94,0.3); }
+
+  .btn-draw {
+    grid-column: 1 / -1;
+  }
+
+  /* ── SHARE PANEL ── */
+  .share-panel {
+    background: var(--charcoal);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .share-panel.visible { display: block; }
+
+  .share-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .share-title {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mint-light);
+  }
+
+  .share-close {
+    background: none;
+    border: none;
+    color: #6b9e88;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  .share-text-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .share-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #d4eae0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .share-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0.7rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .share-btn:hover { background: rgba(255,255,255,0.15); }
+  .share-btn.whatsapp { background: #25D366; border-color: #25D366; color: white; }
+  .share-btn.whatsapp:hover { background: #1db954; }
+
+  /* ── HISTORY ── */
+  .history-section { margin-top: 2rem; }
+
+  .history-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.875rem;
+    text-align: center;
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .history-item {
+    background: white;
+    border: 1px solid #ece8e0;
+    border-radius: 14px;
+    padding: 0.875rem 1rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: slideUp 0.2s ease;
+  }
+
+  .hist-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .hist-prompt {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+
+  .hist-deck {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 1.5rem 4rem;
+    border-top: 1px solid #ece8e0;
+    margin-top: 2rem;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--mint);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .footer-tagline {
+    font-size: 12px;
+    color: var(--text-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-book {
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-link {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mint);
+    text-decoration: none;
+    border-bottom: 1px solid var(--mint-light);
+    padding-bottom: 1px;
+  }
+
+  /* ── INTRO TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    background: var(--charcoal);
+    color: white;
+    font-size: 13px;
+    padding: 0.75rem 1.25rem;
+    border-radius: 50px;
+    white-space: nowrap;
+    z-index: 999;
+    transition: all 0.4s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .toast.hidden { opacity: 0; transform: translateX(-50%) translateY(20px); pointer-events: none; }
+
+  /* ── FLOWER DECO ── */
+  .flower-strip {
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 8px;
+    margin: 1.5rem 0;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="bg-orb orb3"></div>
+
+<div class="toast" id="toast">🌿 Pick a deck to begin</div>
+
+<header class="hero">
+  <span class="bloom-badge">The Bloom Cafe · Lynnet Njeru</span>
+  <h1 class="hero-title">She Is<br><em>Enough</em></h1>
+  <p class="hero-sub">A card game for the woman who is building, healing, and learning to believe it. Draw a card. Answer honestly. Share with someone who needs it.</p>
+  <div class="hero-divider"></div>
+</header>
+
+<main class="section">
+
+  <p class="section-label">Choose your deck</p>
+
+  <div class="deck-grid">
+    <button class="deck-pill" data-deck="mirror" onclick="selectDeck('mirror')">
+      <span class="deck-emoji">🪞</span>
+      <span class="deck-pill-name">The Mirror Deck</span>
+      <span class="deck-pill-count">10 cards</span>
+    </button>
+    <button class="deck-pill" data-deck="courage" onclick="selectDeck('courage')">
+      <span class="deck-emoji">🔥</span>
+      <span class="deck-pill-name">The Courage Deck</span>
+      <span class="deck-pill-count">10 cards</span>
+    </button>
+    <button class="deck-pill" data-deck="soft" onclick="selectDeck('soft')">
+      <span class="deck-emoji">🌸</span>
+      <span class="deck-pill-name">The Soft Life Deck</span>
+      <span class="deck-pill-count">10 cards</span>
+    </button>
+    <button class="deck-pill" data-deck="real" onclick="selectDeck('real')">
+      <span class="deck-emoji">💬</span>
+      <span class="deck-pill-name">The Real Talk Deck</span>
+      <span class="deck-pill-count">10 cards</span>
+    </button>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-info">
+      <span id="progressLabel">0 of 10 cards drawn</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="card-stage">
+    <div class="card" id="card" data-deck="">
+      <div class="card-empty">
+        <div class="card-empty-icon">🌿</div>
+        <div class="card-empty-text">Choose a deck<br>and draw your first card</div>
+        <div class="card-empty-sub">40 prompts waiting for you</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary btn-draw" onclick="drawCard()" id="drawBtn">
+      🃏 Draw a card
+    </button>
+    <button class="btn" onclick="shuffleAll()" title="Draw from any deck randomly">
+      🔀 Surprise me
+    </button>
+    <button class="btn" onclick="showShare()" id="shareBtn" style="display:none">
+      📤 Share this card
+    </button>
+  </div>
+
+  <div class="share-panel" id="sharePanel">
+    <div class="share-header">
+      <span class="share-title">Share on WhatsApp</span>
+      <button class="share-close" onclick="hideShare()">✕</button>
+    </div>
+    <div class="share-text-box">
+      <div class="share-text" id="shareText"></div>
+    </div>
+    <div class="share-actions">
+      <button class="share-btn whatsapp" onclick="openWhatsApp()">
+        💬 Open WhatsApp
+      </button>
+      <button class="share-btn" onclick="copyText()" id="copyBtn">
+        📋 Copy text
+      </button>
+    </div>
+  </div>
+
+  <div class="flower-strip">🌸 · 🦋 · 🌿 · 🌸</div>
+
+  <div class="history-section" id="historySection" style="display:none">
+    <p class="history-title">Cards you've drawn</p>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-logo">The Bloom Cafe</div>
+  <div class="footer-tagline">Where wellness actually lives</div>
+  <div class="footer-book">This game is inspired by the book <em>She Is Enough</em></div>
+  <div style="margin-top:8px">
+    <span style="font-size:13px;color:var(--text-light)">by Lynnet Njeru · The Bloom Cafe</span>
+  </div>
+</footer>
+
+<script>
+const DECKS = {
+  mirror: {
+    name: "The Mirror Deck",
+    color: "#5BB99A",
+    emoji: "🪞",
+    note_prefix: "Solo reflection",
+    cards: [
+      { p: "What is one thing you have been calling a flaw that might actually be a strength in disguise?", n: "Take your time with this one." },
+      { p: "When was the last time you felt completely enough — no conditions, no caveats? What was happening?", n: "Notice what made the difference." },
+      { p: "What would you stop apologising for if you truly believed you were enough?", n: "Say it out loud if you can." },
+      { p: "Name three things your body did for you today that you took completely for granted.", n: "Gratitude rewires the brain." },
+      { p: "What story about yourself are you most ready to let go of?", n: "Stories can be rewritten." },
+      { p: "If your best friend described you to a stranger, what would she say that you would never say about yourself?", n: "Listen for the truth in that gap." },
+      { p: "What have you forgiven in others that you are still refusing to forgive in yourself?", n: "This one goes deep." },
+      { p: "What does 'being enough' actually feel like in your body — not as a concept, but as a physical sensation?", n: "Locate it. It exists." },
+      { p: "What is the most courageous thing you have done that nobody ever noticed or acknowledged?", n: "Notice it yourself, right now." },
+      { p: "What would you do tomorrow if you woke up and genuinely believed you were enough?", n: "Start there. Today." },
+    ]
+  },
+  courage: {
+    name: "The Courage Deck",
+    color: "#C9A84C",
+    emoji: "🔥",
+    note_prefix: "For the bold move",
+    cards: [
+      { p: "What is the one conversation you have been putting off that you know needs to happen?", n: "You already know who it's with." },
+      { p: "What would you attempt right now if failure was completely off the table?", n: "Write it down. That is your answer." },
+      { p: "What boundary have you been meaning to set for months — and what is actually stopping you?", n: "Name the real reason." },
+      { p: "Who deserves an honest conversation from you — and what would it change if you had it?", n: "Courage is just a beginning." },
+      { p: "What dream have you filed under 'someday' that is actually ready for 'now'?", n: "Someday is not a day of the week." },
+      { p: "What are you pretending not to know?", n: "You already know." },
+      { p: "What would the bravest version of you do this week?", n: "Then do that." },
+      { p: "What would you ask for if you were not afraid of being told no?", n: "Ask it anyway." },
+      { p: "What part of your truth have you been editing for other people's comfort?", n: "Stop editing." },
+      { p: "What is one thing you have been waiting for permission to do — and who are you actually waiting for?", n: "You are the permission." },
+    ]
+  },
+  soft: {
+    name: "The Soft Life Deck",
+    color: "#E8A0B4",
+    emoji: "🌸",
+    note_prefix: "Rest & gentleness",
+    cards: [
+      { p: "What does rest actually feel like for you — not sleep, but the kind that restores your soul?", n: "When did you last have it?" },
+      { p: "What are you carrying right now that is not actually yours to carry?", n: "Put it down for today." },
+      { p: "Name one small, completely free thing that makes you genuinely happy. When did you last do it?", n: "Do it today." },
+      { p: "If rest were not a reward but a right, what would today look like differently?", n: "Live that version today." },
+      { p: "What does your body need right now that you have been ignoring?", n: "Listen. Then respond." },
+      { p: "What would you do today if your only goal was to feel genuinely good — not productive, not useful, just good?", n: "That counts as a goal." },
+      { p: "What is one thing you can let go of this week without it actually mattering?", n: "Let it go without ceremony." },
+      { p: "When did you last laugh until something hurt? What was happening?", n: "Find that thing again soon." },
+      { p: "What would you say to yourself right now if you spoke the way you speak to someone you deeply love?", n: "Say that. To yourself. Now." },
+      { p: "What is one gentle thing you can do for yourself in the next ten minutes?", n: "Do it before you talk yourself out of it." },
+    ]
+  },
+  real: {
+    name: "The Real Talk Deck",
+    color: "#A090D0",
+    emoji: "💬",
+    note_prefix: "Go deep",
+    cards: [
+      { p: "What is something you have never said out loud because you were not sure it would be received well?", n: "Say it here. It is safe." },
+      { p: "What do you most want the people in your life to understand about what this season has cost you?", n: "Let them see it." },
+      { p: "What is a struggle you are currently going through that you have been minimising to seem stronger?", n: "You do not have to minimise here." },
+      { p: "When was the last time you let someone genuinely help you? What made it hard to receive?", n: "Receiving is a skill worth building." },
+      { p: "What is something you are grieving right now that has no obvious name?", n: "Name it anyway. It counts." },
+      { p: "What do you wish someone had told you five years ago?", n: "Tell yourself now. It still helps." },
+      { p: "What is the hardest part of this season that you have been carrying completely alone?", n: "You do not have to carry it alone." },
+      { p: "What would you want to be celebrated for that nobody has celebrated yet?", n: "Celebrate it out loud right now." },
+      { p: "What are you most afraid that the people who love you do not know about you?", n: "They can hold it." },
+      { p: "What is the most honest thing you could say about where you are right now?", n: "Say it. The truth is lighter than the silence." },
+    ]
+  }
+};
+
+const COLORS = { mirror:"#5BB99A", courage:"#C9A84C", soft:"#E8A0B4", real:"#A090D0" };
+
+let currentDeck = null;
+let currentCard = null;
+let drawnMap = { mirror:[], courage:[], soft:[], real:[] };
+let totalDrawn = 0;
+let history = [];
+
+function selectDeck(deck) {
+  document.querySelectorAll('.deck-pill').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.deck-pill[data-deck="${deck}"]`).classList.add('active');
+  currentDeck = deck;
+  hideShare();
+  drawCard();
+}
+
+function drawCard() {
+  if (!currentDeck) {
+    toast("Pick a deck first 🌿");
+    return;
+  }
+  const deck = DECKS[currentDeck];
+  let avail = deck.cards.map((_,i)=>i).filter(i => !drawnMap[currentDeck].includes(i));
+  if (avail.length === 0) {
+    drawnMap[currentDeck] = [];
+    avail = deck.cards.map((_,i)=>i);
+    toast("Deck reshuffled — going again 🔄");
+  }
+  const idx = avail[Math.floor(Math.random()*avail.length)];
+  drawnMap[currentDeck].push(idx);
+  currentCard = deck.cards[idx];
+  totalDrawn++;
+
+  const cardEl = document.getElementById('card');
+  cardEl.classList.add('flipping');
+
+  setTimeout(() => {
+    renderCard(currentDeck, currentCard, drawnMap[currentDeck].length, deck.cards.length);
+    cardEl.classList.remove('flipping');
+  }, 350);
+
+  updateProgress();
+  addHistory(currentDeck, currentCard);
+  document.getElementById('shareBtn').style.display = 'flex';
+  hideShare();
+}
+
+function shuffleAll() {
+  const decks = Object.keys(DECKS);
+  const deck = decks[Math.floor(Math.random()*decks.length)];
+  document.querySelectorAll('.deck-pill').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.deck-pill[data-deck="${deck}"]`).classList.add('active');
+  currentDeck = deck;
+  drawCard();
+}
+
+function renderCard(deck, card, drawn, total) {
+  const D = DECKS[deck];
+  document.getElementById('card').setAttribute('data-deck', deck);
+  document.getElementById('card').innerHTML = `
+    <div class="card-accent"></div>
+    <div class="card-deco"></div>
+    <div class="card-header">
+      <span class="card-tag">${D.emoji} ${D.name}</span>
+      <span class="card-num">${drawn} / ${total}</span>
+    </div>
+    <div class="card-prompt">${card.p}</div>
+    <div class="card-note">${card.n}</div>
+  `;
+  document.getElementById('progressWrap').style.display = 'block';
+}
+
+function updateProgress() {
+  if (!currentDeck) return;
+  const drawn = drawnMap[currentDeck].length;
+  const total = DECKS[currentDeck].cards.length;
+  const pct = Math.round((drawn/total)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${drawn} of ${total} cards drawn`;
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+function addHistory(deck, card) {
+  history.unshift({ deck, card });
+  if (history.length > 6) history.pop();
+  const sec = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  sec.style.display = 'block';
+  list.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div class="hist-dot" style="background:${COLORS[h.deck]}"></div>
+      <div>
+        <div class="hist-prompt">${h.card.p.substring(0,85)}${h.card.p.length>85?'…':''}</div>
+        <div class="hist-deck">${DECKS[h.deck].emoji} ${DECKS[h.deck].name}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showShare() {
+  if (!currentCard) return;
+  const D = DECKS[currentDeck];
+  const msg = `${D.emoji} She Is Enough — ${D.name}\n\n"${currentCard.p}"\n\n✨ ${currentCard.n}\n\n🌿 From the She Is Enough card game\nby Lynnet Njeru · The Bloom Cafe\nWhere wellness actually lives.`;
+  document.getElementById('shareText').textContent = msg;
+  document.getElementById('sharePanel').classList.add('visible');
+}
+
+function hideShare() {
+  document.getElementById('sharePanel').classList.remove('visible');
+}
+
+function openWhatsApp() {
+  const text = document.getElementById('shareText').textContent;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function copyText() {
+  const text = document.getElementById('shareText').textContent;
+  const btn = document.getElementById('copyBtn');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => btn.innerHTML = '📋 Copy text', 2000);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.innerHTML = '📋 Copy text', 2000);
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+setTimeout(() => document.getElementById('toast').classList.add('hidden'), 3500);
+</script>
+</body>
+</html>
